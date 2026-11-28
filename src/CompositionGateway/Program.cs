@@ -39,13 +39,16 @@ persistence.EnableTransactionalSession();
 endpointConfiguration.EnableOutbox();
 builder.Services.AddNServiceBusEndpoint(endpointConfiguration);
 
-// Heyi wraps composition requests in the transactional session. Reads run
-// without one. Committing the session sends a control message to the gateway
-// itself, which dispatches the outbox once the outbox record is stored. The
-// control message can arrive first: it's then delayed by the commit delay
-// increment, 2 seconds by default: with RabbitMQ's delayed delivery, changes
-// took about 4 seconds to reach the back ends. RabbitMQ delays in whole
-// seconds, so a shorter increment brings it down to about 1.
+// Heyi runs composition requests that write in a transactional session;
+// reads run without one. Commands are sent only when the session commits.
+// Committing does two things, in this order: it sends the gateway a dispatch
+// message, then stores the commands in the outbox. When the gateway receives
+// the dispatch message, it sends the commands stored in the outbox. Often the
+// dispatch message arrives before the commands are stored: the gateway then
+// tries again later, after twice the commit delay increment. The default
+// increment is 2 seconds, so commands took about 4 seconds to reach the back
+// ends. With 100 milliseconds, the wait is as short as RabbitMQ's delayed
+// delivery allows, which works in whole seconds: about 1 second.
 builder.Services.AddHeyi(options => options.OpenSessionOptions(() => new SqlPersistenceOpenSessionOptions
 {
     CommitDelayIncrement = TimeSpan.FromMilliseconds(100)
