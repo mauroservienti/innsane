@@ -11,15 +11,14 @@ namespace Marketing.Composition;
 /// Guests write reviews, not hotel managers: Marketing's panel is read-only,
 /// and Marketing takes no part in creating a hotel.
 /// </summary>
-class BackOfficeHotelHandler([FromKeyedServices(MarketingComposition.DataSourceKey)] NpgsqlDataSource marketing) : ICompositionRequestsHandler
+[CompositionHandler]
+class BackOfficeHotelHandler([FromKeyedServices(MarketingComposition.DataSourceKey)] NpgsqlDataSource marketing)
 {
     const int LatestReviews = 3;
 
     [HttpGet("/back-office/hotels/{id:guid}")]
-    public async Task Handle(HttpRequest request)
+    public async Task Get([FromRoute] Guid id, HttpRequest request, CancellationToken cancellationToken)
     {
-        var id = Guid.Parse((string)request.RouteValues["id"]!);
-        var cancellationToken = request.HttpContext.RequestAborted;
         await using var batch = marketing.CreateBatch();
         batch.BatchCommands.Add(new NpgsqlBatchCommand(
             "SELECT round(avg(rating), 1), count(*) FROM marketing.reviews WHERE hotel_id = $1") { Parameters = { new() { Value = id } } });
