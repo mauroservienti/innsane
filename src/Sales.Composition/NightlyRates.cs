@@ -27,7 +27,7 @@ public class NightlyRates
 
         if (From is not { } from || Until is not { } until || until <= from)
         {
-            errors["sales.until"] = ["The last night must come after the first one."];
+            errors["sales.until"] = ["The last night can't come before the first one."];
         }
         else if (from < today || until.DayNumber - from.DayNumber > MaxNights)
         {
