@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Razor">
 
   <ItemGroup>
-    <ProjectReference Include="..\Hotelly.BackOffice\Hotelly.BackOffice.csproj" />
+    <ProjectReference Include="..\Innsane.BackOffice\Innsane.BackOffice.csproj" />
   </ItemGroup>
 
 </Project>

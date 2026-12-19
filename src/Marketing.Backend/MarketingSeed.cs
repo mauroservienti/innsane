@@ -1,4 +1,4 @@
-using Hotelly.Seed;
+using Innsane.Seed;
 
 namespace Marketing.Backend;
 

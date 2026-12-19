@@ -1,5 +1,5 @@
-using Hotelly.Replication;
-using Hotelly.Seed;
+using Innsane.Replication;
+using Innsane.Seed;
 using Npgsql;
 using NpgsqlTypes;
 

@@ -1,6 +1,6 @@
 using Npgsql;
 
-namespace Hotelly.Replication;
+namespace Innsane.Replication;
 
 /// <summary>
 /// Replicates a service's search tables from its own database to its schema

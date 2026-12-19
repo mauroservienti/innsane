@@ -1,4 +1,4 @@
-// The Hotelly search page. It knows nothing about services: it sends the
+// The Innsane search page. It knows nothing about services: it sends the
 // filters to /search, and renders the facets and the composed hotels it gets
 // back. The page's state lives in the address bar, so searches can be shared.
 

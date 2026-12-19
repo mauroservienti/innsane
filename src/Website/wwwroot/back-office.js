@@ -1,4 +1,4 @@
-// The Hotelly back office. The page is a shell: it knows nothing about
+// The Innsane back office. The page is a shell: it knows nothing about
 // hotels. Services ship their panels as JavaScript modules, deployed with
 // the website, and the page asks the website which ones to load.
 //

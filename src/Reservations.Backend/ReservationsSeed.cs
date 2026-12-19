@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
-using Hotelly.Seed;
+using Innsane.Seed;
 
 namespace Reservations.Backend;
 
@@ -44,7 +44,7 @@ static class ReservationsSeed
     // correlated first values.
     static double Noise(int number, DateOnly night)
     {
-        var hash = MD5.HashData(Encoding.UTF8.GetBytes($"hotelly-night-{number}-{night.DayNumber}"));
+        var hash = MD5.HashData(Encoding.UTF8.GetBytes($"innsane-night-{number}-{night.DayNumber}"));
         return BitConverter.ToUInt32(hash) / (double)uint.MaxValue;
     }
 

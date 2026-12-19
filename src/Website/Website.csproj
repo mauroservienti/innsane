@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
-    <ProjectReference Include="..\Hotelly.BackOffice\Hotelly.BackOffice.csproj" />
+    <ProjectReference Include="..\Innsane.BackOffice\Innsane.BackOffice.csproj" />
     <ProjectReference Include="..\Registry.BackOffice\Registry.BackOffice.csproj" />
     <ProjectReference Include="..\Sales.BackOffice\Sales.BackOffice.csproj" />
     <ProjectReference Include="..\Reservations.BackOffice\Reservations.BackOffice.csproj" />

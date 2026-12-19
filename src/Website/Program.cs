@@ -1,4 +1,4 @@
-using Hotelly.BackOffice;
+using Innsane.BackOffice;
 using Marketing.BackOffice;
 using Registry.BackOffice;
 using Reservations.BackOffice;
