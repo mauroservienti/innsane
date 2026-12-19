@@ -5,5 +5,5 @@ namespace Registry.Messages;
 /// </summary>
 public static class RegistryEndpoint
 {
-    public const string Name = "Hotelly.Registry";
+    public const string Name = "Innsane.Registry";
 }

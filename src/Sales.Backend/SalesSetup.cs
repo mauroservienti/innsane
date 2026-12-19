@@ -1,4 +1,4 @@
-using Hotelly.Replication;
+using Innsane.Replication;
 using Npgsql;
 using NpgsqlTypes;
 

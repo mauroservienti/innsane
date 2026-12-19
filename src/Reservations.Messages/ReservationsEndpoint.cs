@@ -5,5 +5,5 @@ namespace Reservations.Messages;
 /// </summary>
 public static class ReservationsEndpoint
 {
-    public const string Name = "Hotelly.Reservations";
+    public const string Name = "Innsane.Reservations";
 }

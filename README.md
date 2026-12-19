@@ -1,8 +1,8 @@
-# Hotelly
+# Innsane
 
 A showcase demoing hotel booking and management, designed applying service-oriented architecture (SOA) principles.
 
-Hotelly is made of the following services:
+Innsane is made of the following services:
 
 - **Registry:** hotels, their location, stars, and amenities.
 - **Reservations:** rooms availability and bookings.
@@ -11,7 +11,7 @@ Hotelly is made of the following services:
 
 ## Searching, paging, and sorting
 
-The first scenario Hotelly demos is a hotel search page: filtering, faceting, sorting, and paging data owned by different services. Each service owns its PostgreSQL server. Search has its own server too, with one schema per service. Each service has a database role that can write only to its own schema, and the search process has a role that can only read.
+The first scenario Innsane demos is a hotel search page: filtering, faceting, sorting, and paging data owned by different services. Each service owns its PostgreSQL server. Search has its own server too, with one schema per service. Each service has a database role that can write only to its own schema, and the search process has a role that can only read.
 
 Services keep their search tables up to date with PostgreSQL logical replication: each service publishes only the columns search needs, and subscribes its schema in the search database to that publication. There's no sync code, and changes arrive in commit order. Publications can also filter rows: Reservations publishes only sold-out nights, the only thing search needs to know about availability. When a booking sells out a night, the row arrives in search as an insert; when a cancellation frees a room, as a delete. The search results page is then composed using [ServiceComposer](https://github.com/ServiceComposer/ServiceComposer.AspNetCore).
 
@@ -22,10 +22,10 @@ Services keep their search tables up to date with PostgreSQL logical replication
 
 ## How to run
 
-Hotelly uses Aspire to start everything it needs:
+Innsane uses Aspire to start everything it needs:
 
 ```shell
-dotnet run --project src/Hotelly.AppHost
+dotnet run --project src/Innsane.AppHost
 ```
 
 The Aspire dashboard opens in the browser. From there, pgAdmin gives access to the databases, and the RabbitMQ management UI to the queues the services' back ends and the composition gateway use to exchange messages. The back ends and the gateway are [NServiceBus](https://particular.net/nservicebus) endpoints: NServiceBus needs a license in production, see [Particular's licensing page](https://particular.net/licensing) to try it. The PostgreSQL containers have no data volume: every run starts from scratch, and each service seeds its own data at startup. Hotel IDs are derived from the hotel number, so services agree on them without talking to each other. The seed data is the same at every run: nightly rates and availability cover 12 months, starting from the first day of the current month, and a given night always has the same rate and availability. Searches with stay dates outside those 12 months find no hotels: if the dates in the examples below are in the past, use later ones.
@@ -62,7 +62,7 @@ Services take part in the search by deploying providers in the composition gatew
 - **Facets:** every facet provider runs on every request, over the filtered hotels, before paging.
 - **Sorts:** only the requested ones run, in the requested order. `orderBy=stars:desc,price` sorts by stars first, then by price. That's why sort providers expose a `Key`: the search process picks the provider for each requested key, and tells it whether it's the first sort (`OrderBy`) or a following one (`ThenBy`). Without keys, providers owned by different services would have to agree among themselves on who goes first. Keys also make conflicts visible: if two services claim the same key, the gateway fails at startup.
 
-Filter names and sort keys are the contract search imposes on services and on the UI. Hotelly is a demo, so filters don't declare their names: unknown filters are silently ignored, and nothing detects two services handling the same filter. Giving filter providers a key, like sort providers, would fix both.
+Filter names and sort keys are the contract search imposes on services and on the UI. Innsane is a demo, so filters don't declare their names: unknown filters are silently ignored, and nothing detects two services handling the same filter. Giving filter providers a key, like sort providers, would fix both.
 
 ## The back office
 
@@ -107,5 +107,5 @@ Committing the transactional session sends a control message to the gateway itse
 
 ### Delivering the components
 
-In Hotelly, everything lives in one repository, and the website and the gateway reference the services' projects. In a real system, each service would publish its panel and its composition handlers as packages, and the website and the gateway would reference them like any other dependency. A new version of Registry's panel then reaches production when the website picks up the new package, and is rebuilt and redeployed.
+In Innsane, everything lives in one repository, and the website and the gateway reference the services' projects. In a real system, each service would publish its panel and its composition handlers as packages, and the website and the gateway would reference them like any other dependency. A new version of Registry's panel then reaches production when the website picks up the new package, and is rebuilt and redeployed.
 

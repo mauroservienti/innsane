@@ -6,10 +6,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Hotelly.Messaging\Hotelly.Messaging.csproj" />
+    <ProjectReference Include="..\Innsane.Messaging\Innsane.Messaging.csproj" />
     <ProjectReference Include="..\Sales.Messages\Sales.Messages.csproj" />
-    <ProjectReference Include="..\Hotelly.Replication\Hotelly.Replication.csproj" />
-    <ProjectReference Include="..\Hotelly.Seed\Hotelly.Seed.csproj" />
+    <ProjectReference Include="..\Innsane.Replication\Innsane.Replication.csproj" />
+    <ProjectReference Include="..\Innsane.Seed\Innsane.Seed.csproj" />
   </ItemGroup>
 
 </Project>

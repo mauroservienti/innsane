@@ -1,4 +1,4 @@
-using Hotelly.BackOffice;
+using Innsane.BackOffice;
 
 namespace Registry.BackOffice;
 

@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Hotelly.Seed;
+namespace Innsane.Seed;
 
 /// <summary>
 /// Demo-only helpers to seed data. Services seed their own data independently,
@@ -15,7 +15,7 @@ public static class SeedHotels
     public static IEnumerable<int> Numbers => Enumerable.Range(1, Count);
 
     public static Guid Id(int number) =>
-        new(MD5.HashData(Encoding.UTF8.GetBytes($"hotelly-hotel-{number}")));
+        new(MD5.HashData(Encoding.UTF8.GetBytes($"innsane-hotel-{number}")));
 
     /// <summary>
     /// A random generator with a fixed seed, so every run seeds the same data.

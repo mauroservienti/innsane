@@ -1,4 +1,4 @@
-namespace Hotelly.BackOffice;
+namespace Innsane.BackOffice;
 
 /// <summary>
 /// A service's panel on the back office hotel page. Services ship their panels

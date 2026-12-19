@@ -6,7 +6,7 @@ namespace Marketing.Search;
 /// Sorts by the average rating. Hotels without reviews come last, whatever
 /// the direction. A plain average: a hotel with a single 5-star review beats
 /// one with a hundred reviews averaging 4.9. Real sites weigh the number of
-/// reviews; Hotelly is a demo.
+/// reviews; Innsane is a demo.
 /// </summary>
 class RatingSort : ISortProvider
 {

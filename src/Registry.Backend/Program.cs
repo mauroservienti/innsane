@@ -1,4 +1,4 @@
-using Hotelly.Messaging;
+using Innsane.Messaging;
 using Npgsql;
 using Registry.Backend;
 using Registry.Messages;
@@ -13,6 +13,6 @@ builder.Services.AddHostedService<RegistrySetup>();
 
 // Registered after the setup: hosted services start in order, so messages
 // are processed only once the database is ready.
-builder.Services.AddNServiceBusEndpoint(HotellyEndpoint.Create(RegistryEndpoint.Name, builder.Configuration));
+builder.Services.AddNServiceBusEndpoint(InnsaneEndpoint.Create(RegistryEndpoint.Name, builder.Configuration));
 
 builder.Build().Run();

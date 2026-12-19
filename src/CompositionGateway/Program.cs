@@ -1,5 +1,5 @@
 using System.Text.Json;
-using Hotelly.Messaging;
+using Innsane.Messaging;
 using Marketing.Search;
 using Registry.Search;
 using Reservations.Search;
@@ -26,7 +26,7 @@ builder.Services.AddHotelSearch(
 // writes send commands to their services' back ends. The outbox and the
 // transactional session, in the gateway's own database, make sending atomic:
 // all the commands of a request are sent, or none.
-var endpointConfiguration = HotellyEndpoint.Create("Hotelly.CompositionGateway", builder.Configuration);
+var endpointConfiguration = InnsaneEndpoint.Create("Innsane.CompositionGateway", builder.Configuration);
 var persistence = endpointConfiguration.UsePersistence<SqlPersistence>();
 var dialect = persistence.SqlDialect<SqlDialect.PostgreSql>();
 dialect.JsonBParameterModifier(parameter => ((NpgsqlParameter)parameter).NpgsqlDbType = NpgsqlDbType.Jsonb);

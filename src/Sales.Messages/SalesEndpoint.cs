@@ -5,5 +5,5 @@ namespace Sales.Messages;
 /// </summary>
 public static class SalesEndpoint
 {
-    public const string Name = "Hotelly.Sales";
+    public const string Name = "Innsane.Sales";
 }

@@ -1,14 +1,14 @@
 using Microsoft.Extensions.Configuration;
 using NServiceBus;
 
-namespace Hotelly.Messaging;
+namespace Innsane.Messaging;
 
 /// <summary>
-/// The NServiceBus configuration every Hotelly endpoint shares: RabbitMQ as
+/// The NServiceBus configuration every Innsane endpoint shares: RabbitMQ as
 /// the transport, JSON as the serializer, and message conventions. Services
 /// own their endpoints: this is plumbing, not shared business code.
 /// </summary>
-public static class HotellyEndpoint
+public static class InnsaneEndpoint
 {
     public static EndpointConfiguration Create(string endpointName, IConfiguration configuration)
     {
