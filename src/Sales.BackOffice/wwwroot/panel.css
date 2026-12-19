@@ -1,0 +1,17 @@
+/* Sales' panel styles, shipped with the panel. */
+.sales-hint { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--muted); }
+.sales-caption { margin: 0 0 0.35rem; font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.sales-nights { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.4rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.sales-nights button { display: grid; width: 100%; padding: 0.3rem 0.4rem; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--muted); font: inherit; font-size: 0.8rem; text-align: left; cursor: pointer; }
+.sales-nights strong { color: var(--text); font-size: 0.95rem; }
+.sales-nights button:hover { border-color: var(--accent); }
+.sales-nights button.picked { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.sales-nights button.pending { border-style: dashed; }
+.sales-nights button.pending strong { color: var(--accent); }
+.sales-range { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+.sales-summary { margin: 0.5rem 0 0; font-size: 0.85rem; }
+.sales-summary[data-kind="error"] { color: var(--error); }
+@media (max-width: 40rem) {
+  .sales-nights { grid-template-columns: repeat(4, 1fr); }
+  .sales-range { grid-template-columns: 1fr; }
+}
