@@ -53,3 +53,12 @@ public class NewHotelRates
 {
     public decimal NightlyRate { get; set; }
 }
+
+/// <summary>
+/// Sales' part of the request saving the hotel page, present only if Sales'
+/// panel changed.
+/// </summary>
+public class HotelChangesRequest
+{
+    public NightlyRates? Sales { get; set; }
+}

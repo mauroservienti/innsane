@@ -50,21 +50,16 @@ export function create(element) {
   return fields(element);
 }
 
-export function edit(element, hotel, save) {
-  const form = document.createElement("form");
-  element.append(form);
-  const read = fields(form, hotel);
-  const footer = document.createElement("div");
-  footer.className = "actions";
-  footer.innerHTML = `<span class="saved" role="status"></span> <button type="submit">Save details</button>`;
-  form.append(footer);
+// The details are a form: they count as changed when they differ from the
+// ones Registry composed on the page, or from the last ones saved.
+export function edit(element, hotel) {
+  const read = fields(element, hotel);
+  let current = JSON.stringify(read());
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const saved = footer.querySelector(".saved");
-    saved.textContent = "Saving…";
-    const error = await save(read());
-    saved.dataset.kind = error ? "error" : "info";
-    saved.textContent = error ?? "Saved. Registry applies the change shortly.";
-  });
+  return {
+    changes: () => (JSON.stringify(read()) === current ? undefined : read()),
+    saved: () => {
+      current = JSON.stringify(read());
+    },
+  };
 }

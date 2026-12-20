@@ -350,7 +350,7 @@ a.button {
 
 .panel h2 { margin: 0 0 0.75rem; font-size: 1.05rem; }
 
-.panel form, .panel .fields { display: grid; gap: 0.6rem; }
+.panel form, .panel .form, .panel .fields { display: grid; gap: 0.6rem; }
 
 .panel label { display: grid; gap: 0.2rem; font-size: 0.85rem; color: var(--muted); }
 
@@ -362,9 +362,25 @@ a.button {
   color: var(--text);
 }
 
-.panel .saved { font-size: 0.85rem; color: var(--muted); }
+.saved { font-size: 0.85rem; color: var(--muted); }
 
-.panel .saved[data-kind="error"], .status[data-kind="error"] { color: var(--error); }
+.saved[data-kind="error"], .status[data-kind="error"] { color: var(--error); }
+
+/* A panel with unsaved changes. */
+.panel.changed { outline: 2px solid var(--accent); outline-offset: -1px; }
+.panel.changed h2::after { content: " · unsaved changes"; font-size: 0.8rem; font-weight: normal; color: var(--accent); }
+
+.panel-errors { margin: 0.5rem 0 0; padding-left: 1.2rem; font-size: 0.85rem; color: var(--error); }
+
+/* The page's only Save button stays in reach while scrolling the panels. */
+.save-bar {
+  position: sticky;
+  bottom: 0;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  background: var(--bg);
+}
 
 .status { margin: 0; }
 

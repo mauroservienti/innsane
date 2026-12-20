@@ -52,3 +52,12 @@ public class NewHotelRooms
 {
     public int Rooms { get; set; }
 }
+
+/// <summary>
+/// Reservations' part of the request saving the hotel page, present only if
+/// Reservations' panel changed.
+/// </summary>
+public class HotelChangesRequest
+{
+    public Rooms? Reservations { get; set; }
+}

@@ -51,3 +51,12 @@ public class NewHotelRequest
 {
     public HotelDetails? Registry { get; set; }
 }
+
+/// <summary>
+/// Registry's part of the request saving the hotel page, present only if
+/// Registry's panel changed.
+/// </summary>
+public class HotelChangesRequest
+{
+    public HotelDetails? Registry { get; set; }
+}

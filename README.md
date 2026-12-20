@@ -97,11 +97,24 @@ Each service's composition handler binds only its own part, with ServiceComposer
 
 The page generates the hotel ID, so the services can store their data for the same hotel without waiting for Registry, and sends it as the idempotency key too: Heyi uses it as the ID of the messages, so retrying the request doesn't send them twice.
 
-Editing is one request per panel, for example `POST /back-office/hotels/{id}/sales`, handled by one service's composition handler.
+### Editing a hotel
+
+Editing works the same way. The page has one Save button, and saving is one request, `PATCH /back-office/hotels/{id}`, with a part for each panel that changed:
+
+```json
+{
+  "registry": { "name": "Hidden Garden Rome", "city": "Rome", "stars": 5, "amenities": ["wifi", "pool", "spa"] },
+  "sales": { "from": "2027-03-01", "until": "2027-03-08", "rate": 180 }
+}
+```
+
+A service's handler does nothing if the request has no part for it. The transactional session makes saving all or nothing too: if Sales rejects the rates, Registry's details aren't saved either, and the page shows the error in Sales' panel. Validation errors are keyed by service, like `sales.rate`, so the page knows which panel they belong to.
+
+Panels don't save on their own: each panel tells the page what changed, and the page sends it. A retried save, with the same changes, reuses the idempotency key.
 
 ### Eventual consistency
 
-The gateway only sends commands: the back ends apply them a moment later. After adding a hotel, the page opens it, and retries for a few seconds until Registry has it. After saving a panel, the panel says the change is on its way.
+The gateway only sends commands: the back ends apply them a moment later. After adding a hotel, the page opens it, and retries for a few seconds until Registry has it. After saving, the panels that changed show what's on its way: Sales' and Reservations' nights are marked as pending.
 
 Committing the transactional session sends a control message to the gateway itself, to dispatch the outbox. If it arrives before the outbox record is stored, it's delayed by the commit delay increment. The default, 2 seconds, made changes take about 4 seconds to reach the back ends with RabbitMQ's delayed delivery. The gateway uses 100 milliseconds: RabbitMQ delays in whole seconds, so it takes about 1.
 

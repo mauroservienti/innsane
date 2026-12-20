@@ -42,11 +42,11 @@ app.MapGet("/back-office/panels", (IReadOnlyList<BackOfficePanel> panels) =>
 
 // The back office reads and writes hotels through the gateway, like the
 // search page. Writes carry the idempotency key the page generates.
-app.MapMethods("/back-office/hotels/{**path}", [HttpMethods.Get, HttpMethods.Post],
+app.MapMethods("/back-office/hotels/{**path}", [HttpMethods.Get, HttpMethods.Post, HttpMethods.Patch],
     async (HttpRequest request, IHttpClientFactory clients, CancellationToken cancellationToken) =>
     {
         using var forwarded = new HttpRequestMessage(new HttpMethod(request.Method), $"{request.Path}{request.QueryString}");
-        if (HttpMethods.IsPost(request.Method))
+        if (!HttpMethods.IsGet(request.Method))
         {
             forwarded.Content = new StreamContent(request.Body);
             if (request.ContentType is { } contentType)
