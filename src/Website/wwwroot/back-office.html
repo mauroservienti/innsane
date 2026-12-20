@@ -32,8 +32,14 @@
       </div>
     </form>
 
-    <!-- Editing a hotel: each panel saves on its own. -->
-    <div id="edit-panels" class="panels" hidden></div>
+    <!-- Editing a hotel: one Save sends the changes of every panel, in one request. -->
+    <form id="edit" class="panels" hidden>
+      <div id="edit-panels" class="panels"></div>
+      <div class="actions save-bar">
+        <span id="saved" class="saved" role="status"></span>
+        <button type="submit" id="save" disabled>Save changes</button>
+      </div>
+    </form>
 
     <p id="no-panels" class="muted" hidden>No service has deployed a panel to the back office yet.</p>
   </main>

@@ -12,7 +12,7 @@ namespace Registry.Composition;
 
 /// <summary>
 /// Registry's part of the back office hotel page: showing the hotel's details,
-/// creating the hotel, and saving Registry's panel. Registry owns the hotels:
+/// creating the hotel, and saving its changes. Registry owns the hotels:
 /// if it doesn't know the hotel, the page doesn't exist.
 /// </summary>
 [CompositionHandler]
@@ -65,12 +65,18 @@ class BackOfficeHotelHandlers(
     }
 
     /// <summary>
-    /// Saves Registry's panel.
+    /// Registry's part of saving the hotel page. The page sends the parts of
+    /// the panels that changed, in one request: if Registry's isn't there,
+    /// there's nothing to do. Like creating, the request is all or nothing.
     /// </summary>
-    [HttpPost("/back-office/hotels/{id:guid}/registry")]
-    public async Task Save([FromRoute] Guid id, [FromBody] HotelDetails? details, HttpRequest request, CancellationToken cancellationToken)
+    [HttpPatch("/back-office/hotels/{id:guid}")]
+    public async Task Save([FromRoute] Guid id, [FromBody] HotelChangesRequest? body, HttpRequest request, CancellationToken cancellationToken)
     {
-        details ??= new HotelDetails();
+        if (body?.Registry is not { } details)
+        {
+            return;
+        }
+
         if (details.Validate() is { } rejection)
         {
             request.SetActionResult(rejection);

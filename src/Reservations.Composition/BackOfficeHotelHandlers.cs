@@ -13,7 +13,7 @@ namespace Reservations.Composition;
 /// <summary>
 /// Reservations' part of the back office hotel page: showing the rooms and
 /// bookings of the next two weeks, setting the rooms of a new hotel, and
-/// saving Reservations' panel.
+/// saving its changes.
 /// </summary>
 [CompositionHandler]
 class BackOfficeHotelHandlers(
@@ -64,11 +64,15 @@ class BackOfficeHotelHandlers(
     }
 
     /// <summary>
-    /// Saves Reservations' panel.
+    /// Reservations' part of saving the hotel page: the rooms of a range of
+    /// nights, if Reservations' panel changed. Sent in the same transactional
+    /// session as the other services' changes.
     /// </summary>
-    [HttpPost("/back-office/hotels/{id:guid}/reservations")]
-    public Task Save([FromRoute] Guid id, [FromBody] Rooms? rooms, HttpRequest request, CancellationToken cancellationToken) =>
-        Send(id, rooms ?? new Rooms(), Today(), request, cancellationToken);
+    [HttpPatch("/back-office/hotels/{id:guid}")]
+    public Task Save([FromRoute] Guid id, [FromBody] HotelChangesRequest? body, HttpRequest request, CancellationToken cancellationToken) =>
+        body?.Reservations is { } rooms
+            ? Send(id, rooms, Today(), request, cancellationToken)
+            : Task.CompletedTask;
 
     DateOnly Today() => DateOnly.FromDateTime(time.GetLocalNow().Date);
 

@@ -12,7 +12,7 @@ namespace Sales.Composition;
 
 /// <summary>
 /// Sales' part of the back office hotel page: showing the nightly rates of the
-/// next two weeks, setting the rates of a new hotel, and saving Sales' panel.
+/// next two weeks, setting the rates of a new hotel, and saving its changes.
 /// </summary>
 [CompositionHandler]
 class BackOfficeHotelHandlers(
@@ -63,11 +63,15 @@ class BackOfficeHotelHandlers(
     }
 
     /// <summary>
-    /// Saves Sales' panel.
+    /// Sales' part of saving the hotel page: new rates for a range of nights,
+    /// if Sales' panel changed. Sent in the same transactional session as the
+    /// other services' changes.
     /// </summary>
-    [HttpPost("/back-office/hotels/{id:guid}/sales")]
-    public Task Save([FromRoute] Guid id, [FromBody] NightlyRates? rates, HttpRequest request, CancellationToken cancellationToken) =>
-        Send(id, rates ?? new NightlyRates(), Today(), request, cancellationToken);
+    [HttpPatch("/back-office/hotels/{id:guid}")]
+    public Task Save([FromRoute] Guid id, [FromBody] HotelChangesRequest? body, HttpRequest request, CancellationToken cancellationToken) =>
+        body?.Sales is { } rates
+            ? Send(id, rates, Today(), request, cancellationToken)
+            : Task.CompletedTask;
 
     DateOnly Today() => DateOnly.FromDateTime(time.GetLocalNow().Date);
 

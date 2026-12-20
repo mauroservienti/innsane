@@ -30,7 +30,9 @@ export function create(element) {
   return () => ({ rooms: Number(element.querySelector('[name="rooms"]').value) });
 }
 
-export function edit(element, hotel, save) {
+// Setting the rooms of a range of nights is the panel's change: there's one
+// as soon as a number of rooms is entered. The page's Save button sends it.
+export function edit(element, hotel) {
   const today = new Date();
   const availability = new Map((hotel.availability ?? []).map((n) => [n.night, n]));
   const nights = Array.from({ length: shownNights }, (_, i) => iso(addDays(today, i)));
@@ -40,7 +42,7 @@ export function edit(element, hotel, save) {
   };
 
   element.innerHTML = `
-    <p class="reservations-hint">Pick the first and the last night, and how many rooms the hotel has: every night in between gets that many rooms. A night can't have fewer rooms than bookings: it keeps one room per booking. You can also click two nights below.</p>
+    <p class="reservations-hint">Pick the first and the last night, and how many rooms the hotel has: once saved, every night in between gets that many rooms. A night can't have fewer rooms than bookings: it keeps one room per booking. You can also click two nights below.</p>
     <p class="reservations-caption">The next two weeks</p>
     <ol class="reservations-nights">
       ${nights.map((night) => {
@@ -53,20 +55,17 @@ export function edit(element, hotel, save) {
         </button></li>`;
       }).join("")}
     </ol>
-    <form>
+    <div class="form">
       <div class="reservations-range">
-        <label>First night <input type="date" name="first" required min="${iso(today)}" value="${iso(today)}"></label>
-        <label>Last night <input type="date" name="last" required min="${iso(today)}" value="${iso(addDays(today, 6))}"></label>
-        <label>Rooms <input type="number" name="count" min="1" step="1" required></label>
+        <label>First night <input type="date" name="first" min="${iso(today)}" value="${iso(today)}"></label>
+        <label>Last night <input type="date" name="last" min="${iso(today)}" value="${iso(addDays(today, 6))}"></label>
+        <label>Rooms <input type="number" name="count" min="1" step="1"></label>
       </div>
       <p class="reservations-summary" aria-live="polite"></p>
-      <div class="actions"><span class="saved" role="status"></span> <button type="submit">Set rooms</button></div>
-    </form>`;
+    </div>`;
 
-  const form = element.querySelector("form");
+  const form = element.querySelector(".form");
   const field = (name) => form.querySelector(`[name="${name}"]`);
-  const submit = form.querySelector('button[type="submit"]');
-  const saved = form.querySelector(".saved");
   const summary = form.querySelector(".reservations-summary");
 
   // Highlights the picked nights, and says in words what saving does.
@@ -79,7 +78,6 @@ export function edit(element, hotel, save) {
       button.classList.toggle("picked", valid && button.dataset.night >= first && button.dataset.night <= last);
     }
 
-    submit.disabled = !valid;
     summary.dataset.kind = valid || !first || !last ? "info" : "error";
     if (!first || !last) {
       summary.textContent = "";
@@ -119,33 +117,34 @@ export function edit(element, hotel, save) {
   });
   update();
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const first = field("first").value;
-    const last = field("last").value;
-    const count = Number(field("count").value);
-    submit.disabled = true;
-    saved.dataset.kind = "info";
-    saved.textContent = "Saving…";
-    // Reservations sets rooms from the first night until the check-out day,
-    // excluded.
-    const error = await save({ from: first, until: iso(addDays(parse(last), 1)), count });
-    submit.disabled = false;
-    if (error) {
-      saved.dataset.kind = "error";
-      saved.textContent = error;
-      return;
-    }
+  return {
+    // Invalid ranges are sent too: Reservations' handler rejects them, and
+    // the page shows why in the panel.
+    changes: () => {
+      const count = Number(field("count").value);
+      if (!(count > 0)) {
+        return undefined;
+      }
+      const first = field("first").value;
+      const last = field("last").value;
+      // Reservations sets rooms from the first night until the check-out day,
+      // excluded.
+      return { from: first || null, until: last ? iso(addDays(parse(last), 1)) : null, count };
+    },
 
     // Reservations' back end applies the change asynchronously: until then,
     // the picked nights show the rooms they're getting, marked as pending.
-    for (const button of element.querySelectorAll(".picked")) {
-      const booked = availability.get(button.dataset.night)?.booked ?? 0;
-      button.classList.add("pending");
-      button.classList.remove("sold-out");
-      button.title = "Reservations is applying this change";
-      button.querySelector(".count").innerHTML = `<strong>${booked} / ${Math.max(count, booked)}</strong>booked`;
-    }
-    saved.textContent = "Saved. Reservations applies the change in a moment.";
-  });
+    saved: () => {
+      const count = Number(field("count").value);
+      for (const button of element.querySelectorAll(".picked")) {
+        const booked = availability.get(button.dataset.night)?.booked ?? 0;
+        button.classList.add("pending");
+        button.classList.remove("sold-out");
+        button.title = "Reservations is applying this change";
+        button.querySelector(".count").innerHTML = `<strong>${booked} / ${Math.max(count, booked)}</strong>booked`;
+      }
+      field("count").value = "";
+      update();
+    },
+  };
 }

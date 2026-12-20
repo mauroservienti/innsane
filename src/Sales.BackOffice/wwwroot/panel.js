@@ -29,13 +29,15 @@ export function create(element) {
   return () => ({ nightlyRate: Number(element.querySelector('[name="nightlyRate"]').value) });
 }
 
-export function edit(element, hotel, save) {
+// Setting the rates of a range of nights is the panel's change: there's one
+// as soon as a rate is entered. The page's Save button sends it.
+export function edit(element, hotel) {
   const today = new Date();
   const rates = new Map((hotel.nightlyRates ?? []).map((r) => [r.night, r.rate]));
   const nights = Array.from({ length: shownNights }, (_, i) => iso(addDays(today, i)));
 
   element.innerHTML = `
-    <p class="sales-hint">Pick the first and the last night, and the rate: every night in between gets that rate, replacing the one it has. You can also click two nights below.</p>
+    <p class="sales-hint">Pick the first and the last night, and the rate: once saved, every night in between gets that rate, replacing the one it has. You can also click two nights below.</p>
     <p class="sales-caption">The next two weeks</p>
     <ol class="sales-nights">
       ${nights.map((night) => `
@@ -44,20 +46,17 @@ export function edit(element, hotel, save) {
           <strong>${rates.has(night) ? euros.format(rates.get(night)) : "No rate"}</strong>
         </button></li>`).join("")}
     </ol>
-    <form>
+    <div class="form">
       <div class="sales-range">
-        <label>First night <input type="date" name="first" required min="${iso(today)}" value="${iso(today)}"></label>
-        <label>Last night <input type="date" name="last" required min="${iso(today)}" value="${iso(addDays(today, 6))}"></label>
-        <label>Rate per night, in euros <input type="number" name="rate" min="1" step="1" required></label>
+        <label>First night <input type="date" name="first" min="${iso(today)}" value="${iso(today)}"></label>
+        <label>Last night <input type="date" name="last" min="${iso(today)}" value="${iso(addDays(today, 6))}"></label>
+        <label>Rate per night, in euros <input type="number" name="rate" min="1" step="1"></label>
       </div>
       <p class="sales-summary" aria-live="polite"></p>
-      <div class="actions"><span class="saved" role="status"></span> <button type="submit">Set rates</button></div>
-    </form>`;
+    </div>`;
 
-  const form = element.querySelector("form");
+  const form = element.querySelector(".form");
   const field = (name) => form.querySelector(`[name="${name}"]`);
-  const submit = form.querySelector('button[type="submit"]');
-  const saved = form.querySelector(".saved");
   const summary = form.querySelector(".sales-summary");
 
   // Highlights the picked nights, and says in words what saving does.
@@ -70,7 +69,6 @@ export function edit(element, hotel, save) {
       button.classList.toggle("picked", valid && button.dataset.night >= first && button.dataset.night <= last);
     }
 
-    submit.disabled = !valid;
     summary.dataset.kind = valid || !first || !last ? "info" : "error";
     if (!first || !last) {
       summary.textContent = "";
@@ -110,30 +108,31 @@ export function edit(element, hotel, save) {
   });
   update();
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const first = field("first").value;
-    const last = field("last").value;
-    const rate = Number(field("rate").value);
-    submit.disabled = true;
-    saved.dataset.kind = "info";
-    saved.textContent = "Saving…";
-    // Sales sets rates from the first night until the check-out day, excluded.
-    const error = await save({ from: first, until: iso(addDays(parse(last), 1)), rate });
-    submit.disabled = false;
-    if (error) {
-      saved.dataset.kind = "error";
-      saved.textContent = error;
-      return;
-    }
+  return {
+    // Invalid ranges are sent too: Sales' handler rejects them, and the page
+    // shows why in the panel.
+    changes: () => {
+      const rate = Number(field("rate").value);
+      if (!(rate > 0)) {
+        return undefined;
+      }
+      const first = field("first").value;
+      const last = field("last").value;
+      // Sales sets rates from the first night until the check-out day, excluded.
+      return { from: first || null, until: last ? iso(addDays(parse(last), 1)) : null, rate };
+    },
 
     // Sales' back end applies the rates asynchronously: until then, the
     // picked nights show the rate they're getting, marked as pending.
-    for (const button of element.querySelectorAll(".picked")) {
-      button.classList.add("pending");
-      button.title = "Sales is applying this rate";
-      button.querySelector("strong").textContent = euros.format(rate);
-    }
-    saved.textContent = "Saved. Sales applies the new rates in a moment.";
-  });
+    saved: () => {
+      const rate = Number(field("rate").value);
+      for (const button of element.querySelectorAll(".picked")) {
+        button.classList.add("pending");
+        button.title = "Sales is applying this rate";
+        button.querySelector("strong").textContent = euros.format(rate);
+      }
+      field("rate").value = "";
+      update();
+    },
+  };
 }
